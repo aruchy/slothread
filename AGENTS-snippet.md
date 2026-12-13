@@ -6,10 +6,11 @@ benchmarks: https://github.com/aruchy/slothread
 
 ## Gate
 
-Apply these rules only when most of a large file is irrelevant
+Apply the full rules when most of a large file is irrelevant
 to the task (~400 lines is a heuristic, not a trigger) or
-output is verbose. Skip for small tasks — brief overhead can
-cost more than it saves. Small output (<~50 lines) runs plain.
+output is verbose. Small or already-cheap tasks skip full
+exploration, not the naming: they take the direct row below.
+Small output (<~50 lines) runs plain.
 
 ## File map
 
@@ -17,17 +18,25 @@ Task briefs for large files carry a map. It is a starting
 point, not an authority: stale anchor or evidence crossing an
 excluded region -> targeted lookup + report why.
 
+Default is the direct row — skill named, known path/anchor,
+exact proof, no map ceremony. Full map only for unknown edges;
+builder may widen on an evidenced dependency either way.
+
 ```text
-File map (anchors lexical-exact):
-- <path> anchors: <fn/id ~line-range>; entry: <...>
-- DO NOT read: <similar-looking regions by exact name>
+Skill: slothread (direct) — <path> anchor: <fn/id>; intent:
+<observable role>; proof: <exact compound command>
+
+[Full map variant: anchors lexical-exact, intent +
+discriminator per anchor, DO NOT read similar-looking regions
+by exact name.]
 ```
 
 ## Hard rules
 
 1. Start narrow, widen with a reason. Locate anchors first
    (`rg -n "function |const [A-Za-z]+ ?=|id=|<!--" <file>`), read
-   only needed ranges (max ~200 lines and ~8 KB per read), trace
+   only needed ranges (max ~200 lines and ~8 KB per turn total,
+   compound commands included), trace
    the dependency slice (element id <-> CSS selector/override <->
    handler <-> inline data/state) before editing, and widen
    targeted if the slice stays unresolved — report why. Never
@@ -42,16 +51,20 @@ File map (anchors lexical-exact):
    diff), then quiet flags. Tests = "N passed, M failed" +
    failures. Git: `status --porcelain=v1 -b`, `log --oneline -n 20`,
    `diff --stat` first. Patch diffs verbatim, never summarized.
-4. Batch independent searches into one turn. Exploration budget
-   is a checkpoint, not a hard stop: max 6 code
-   slices/searches before first edit (skill reads do not count);
-   owner located -> targeted widening + report why; owner not
-   located -> stop and report. Before changing a shared function, `rg` all
-   occurrences and report the count (blast radius). Stale anchor:
-   brief states anchor intent; unique near-match there = intended
-   target, fetch region in one compound command, edit, report stale
-   text. Proof packet: dispatcher owns proof, one compound command
-   after last edit, no orientation/test-authoring turns.
+4. Batch independent searches into one turn. Once the owner is
+   located, fetch the next dependency layer in the same turn when
+   every sibling edge is already identified and needed regardless
+   of the first result; no speculative prefetch, and do not
+   re-read your own edit to confirm it. Exploration budget
+   is a checkpoint, not a hard stop: max 6 distinct code regions
+   or search questions before first edit (batched count too, skill
+   reads do not); no owner -> NOT_FOUND + what you searched; owner
+   known, edge unresolved -> follow that named edge + report why;
+   slice sufficient -> edit now. Before changing a shared
+   function, `rg` all occurrences and report the count (blast
+   radius). Stale anchor: quote absent -> fetch owner region once,
+   edit literal current text only if intent + discriminator agree
+   uniquely, report drift; else [NEEDS DECISION].
 5. Minimal diff: first option that fully works — skip if need not
    exist / reuse codebase / stdlib-platform / installed dependency
    / one readable line / minimum that works. No abstraction or
@@ -65,9 +78,17 @@ File map (anchors lexical-exact):
 7. Proof packet: dispatcher owns proof. Brief states environment
    exactly and one compound proof command to run once after the
    last edit; no builder test-authoring, orientation, or grep-log
-   turns. Acceptance after the report is a real behavior check,
-   not grep alone.
+   turns. Required checks first, status saved before diagnostics
+   so a trailing `| head` never masks failure:
+   `check1 && check2 && echo OK; s=$?; <diagnostics> | head; exit $s`
+   Packet pass is not acceptance: acceptance after the report is
+   a real behavior check, not grep alone. A check that cannot
+   start is a failed precondition: report it, never edit app
+   code to fix the packet. Challenge the oracle
+   once per task family: one wrong behavior that passes syntax,
+   anchors, and scope must fail acceptance, a known-good fixture
+   must pass; reuse until the behavior contract changes.
 8. Report cap ~30 lines: STATUS / CHANGED (anchor+range) /
-   DIFFSTAT / VERIFY (cmd -> exit -> tail <=5, full log path) /
+   DIFFSTAT (or unavailable) / VERIFY (cmd -> exit -> tail <=5) /
    DECISIONS / BLOCKERS-NEXT. Escalate `[NEEDS DECISION]` /
    NOT_FOUND, never invent.

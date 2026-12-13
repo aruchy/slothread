@@ -13,6 +13,43 @@
 - Rejected with numbers: diff-index map replacement, instruction
   card, pre-dispatch gate, rendered-state probe as default.
 - Field proof: real subtitle fix, 5 msgs / 69,381 tokens.
+- Round-2 audit fixes (wording): proof compound command now saves
+  required-check status before diagnostics (a trailing `| head`
+  could mask failure with exit 0); template/snippet gain per-anchor
+  intent + discriminator fields; budget checkpoint covers the
+  owner-known/edge-unresolved middle case; packet pass is not
+  dispatcher acceptance; `baseline: none` / `DIFFSTAT: unavailable`
+  when there is no baseline.
+- Batch-layer wording (screened, no savings claim): fetch the
+  already-identified next dependency layer in the same turn; do
+  not re-read your own edit to confirm it. Screen found at most
+  1-2 removable turns on multi-part revisions, none on Rev34, so
+  no standalone A/B was run.
+- Direct-row template (compliance, no savings claim): every brief
+  starts from a filled direct row (skill named, known path/anchor,
+  exact proof); full file map only for genuinely unknown edges.
+  SKIP now reads skip full exploration, not omit the naming,
+  aligned across frontmatter, body, template, and snippet.
+  Compliance effect not yet measured.
+- Oracle challenge (screened, safety premium, no savings claim):
+  paper screen found wrong behaviors passing every predicate of
+  both pure proof packets tested (cutoff, subtitle). Acceptance
+  must now reject one named boundary mutant and accept a
+  known-good fixture, once per task family, off the builder path.
+- Cut list applied (bloat, no savings claim, not ablated one by
+  one): SKILL 12,813 -> ~10,800 bytes. Minimal-diff ladder
+  compressed into scope inventory, output rules merged to one
+  recovery pointer + one error signature with CLI recipes
+  dropped, anchors deduped, proof history benchmark-only,
+  brief-order discipline moved to the template. Safety/scope
+  protections kept. Restore a cut only on evidence it caused
+  churn, missed callers, or lost failure status.
+- Screened and parked: total discovery-output bound and
+  proof-environment routing (no surface / no examples in trace).
+  Two narrow clauses adopted instead, preventive, no claim: the
+  ~8 KB read cap applies per turn total including compound
+  commands, and a check that cannot start is a failed
+  precondition to report, never a reason to edit app code.
 
 ## v0.1.0 — 2026-12-13
 
