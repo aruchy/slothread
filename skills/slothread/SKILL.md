@@ -1,6 +1,6 @@
 ---
 name: slothread
-description: "slothread — targeted reads for coding agents: use when a task touches a large file or monolith where most of the file is irrelevant to the task (the ~400-line mark is a heuristic for mostly-irrelevant, not a trigger by itself), or verbose command output. File map + bounded reading + output discipline + minimal-diff ladder. Experimental; do NOT use for small tasks or already-cheap exploration, brief overhead can cost more than it saves."
+description: "slothread — targeted reads for coding agents: use when a task touches a large file or monolith where most of the file is irrelevant to the task (the ~400-line mark is a heuristic for mostly-irrelevant, not a trigger by itself), or verbose command output. File map + bounded reading + output discipline + proof packet + minimal-diff ladder. Experimental; do NOT use for small tasks or already-cheap exploration, brief overhead can cost more than it saves."
 ---
 
 # slothread — Targeted reads for coding agents
@@ -61,6 +61,14 @@ File map:
    already read; if the anchor matches zero or multiple places,
    reject the edit and refresh only that slice — never guess,
    never silently truncate a slice about to be edited.
+   Stale-anchor recovery: when the brief declares dispatcher intent
+   for an anchor (what it points at, not just its quoted text) and
+   the quoted text is absent but a unique near-match sits at that
+   anchor, that near-match is the intended target, not a scope
+   contradiction — fetch the current region in one compound
+   command, edit from that evidence, and report the stale anchor.
+   Stop only when no unique near-match exists. Briefs should state
+   anchor intent whenever quoted text may have drifted.
 2. Never dump raw output >~60 lines. Redirect to file, print exit
    code, counts, failures with `file:line`, path+line count; read
    ranges later, never re-run to see what was cut.
@@ -79,9 +87,13 @@ File map:
    JSON/log/env dumps. Anchors sacred: paths, `file:line`, hashes,
    IDs, exit codes, counts never dropped/shortened; state
    truncation + where full text is.
-5. Batch independent searches/commands into one turn. Exploration
-   budget: max 6 reads/searches before first edit; cannot locate
-   within budget -> stop and report what you searched.
+5. Batch independent searches/commands into one turn (parallel tool
+   calls where the harness supports them). Exploration budget is a
+   checkpoint, not a hard stop: max 6 code slices/searches before
+   first edit (a slice is a distinct region; reading skill files does
+   not count). At the budget, if the owner and dependency slice are
+   located, continue with targeted widening and report why; stop and
+   report what you searched only if the owner is not located.
 6. Before renaming/changing a shared function, `rg` all
    occurrences and report the count (blast radius) before editing.
 
@@ -142,6 +154,33 @@ File map:
   slice about to be edited. Compressible: logs, prose, prior
   reasoning.
 
+## Proof packet (dispatcher owns proof)
+
+Verification ceremony is where turns pile up after the last edit:
+builder-authored synthetic tests, debugging the test itself,
+orientation `ls`/`git` turns, grep-the-log turns. Move proof ownership
+to the dispatcher. The brief carries a proof packet:
+
+- Environment, stated exactly so nobody rediscovers it: work dir,
+  original tree for diff, where the acceptance check lives, expected
+  success output and exit code.
+- One compound command for all deterministic proof, run once after
+  the last edit, then report. Plain shell, portable across harnesses:
+  `check1 && check2 && echo OK; rg -n <anchor> <files> | head; diff -qr <orig> <dir> | head`
+- No separate orientation, grep-log, diff, or test-authoring turns.
+  Only on failure: read the failing lines, fix, rerun the same
+  compound command once.
+- Do not ask for a diffstat where there is no git baseline; that
+  request alone can cost a baseline-reconstruction ceremony.
+- The packet moves proof, it does not delete it: acceptance after the
+  report must be a real behavior check owned by the dispatcher, not
+  grep alone. State explicitly what remains unverified.
+
+Measured on a dashboard revision task, two harnesses: proof tail fell
+to exactly one inference in every completed run (control tails 4-23),
+total tokens -65% to -77% per accepted task. Experimental; see
+`references/benchmark.md`.
+
 ## Return format (hard cap ~30 lines)
 
 ```text
@@ -154,7 +193,7 @@ BLOCKERS/NEXT: ...
 ```
 
 Brief must carry: one-sentence objective, anchor-only scope,
-effort cap, escalation `[NEEDS DECISION]`/NOT_FOUND, return format
-above. Big artifacts/logs: write file, return path + grep pattern.
+effort cap, proof packet, escalation `[NEEDS DECISION]`/NOT_FOUND,
+return format above. Big artifacts/logs: write file, return path + grep pattern.
 
 Benchmark + rationale: `references/benchmark.md`.

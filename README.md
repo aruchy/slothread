@@ -15,7 +15,7 @@ this.
 
 slothread is a skill file plus a brief template. No proxy, no hook, no daemon. The idea is
 simple: tell the agent where things are before it starts, tell it what not to read, and
-cap how much it explores. That's it. Everything else is details.
+cap how much it explores, and hand it a proof packet so verification doesn't eat turns. That's it. Everything else is details.
 
 I measured it on my own setup. Sometimes it wins big. Sometimes it loses. Both are in
 the tables below.
@@ -156,6 +156,15 @@ no giant dumps, and if something gets truncated it must say how
 to fetch the rest.
 - **Minimal diff.** Smallest change that actually works. No
 abstraction nobody asked for.
+- **Proof packet.** The dispatcher owns proof: exact environment,
+one compound command after the last edit, no builder-authored synthetic
+tests or orientation turns. Acceptance stays a real behavior check
+after the report, not grep alone.
+- **Budget checkpoint + stale-anchor recovery.** Exploration budget
+is a checkpoint, not a hard stop: owner located means targeted
+widening with a reason. Briefs state anchor intent, so a unique
+near-match at a stale anchor is the intended target, not a scope
+contradiction.
 - **Cache-stable briefs.** Static parts first, volatile stuff
 (dates, IDs) at the end, same boilerplate every dispatch. Corrections get appended, not
 rewritten. Never prune mid-session to "save tokens" — token count goes down, bill goes
@@ -186,8 +195,9 @@ File map (starting point, not authority; anchors lexical-exact):
 
 Objective: fix summary total under filter; add CSV export.
 Scope: dashboard.html only.
-Effort cap: max 6 reads/searches before first edit.
-Proof: node verify.mjs, report "N passed, M failed" + file:line.
+Effort cap: 6 code slices before first edit (checkpoint, not hard stop).
+Anchor intent: baseDailySub = subtitle builder; unique near-match = target.
+Proof packet: one compound command after last edit, then report.
 Return format (hard cap ~30 lines):
 STATUS / CHANGED / DIFFSTAT / VERIFY / DECISIONS / BLOCKERS-NEXT
 
@@ -251,9 +261,28 @@ map faster.
 - **Handover-then-fresh.** Checkpoint + fresh session for
 revision round 2 instead of resuming: 65,614 vs 41,465. Resuming won. One round isn't
 bloated enough, the checkpoint is just overhead. Maybe round 3+.
+- **Diff-index as map replacement.** Last accepted diff hunks as the
+candidate map: +14% on Pi, one budget failure on Codex. Previous diffs
+don't cover markup/state/init the next task needs.
+- **Instruction card.** Compact card in the brief instead of loading
+the skill: +13% on Pi, cheaper on Codex but one run opened the skill
+anyway. Split harness, rejected as universal replacement.
+- **Pre-dispatch gate.** Unique anchor, no map: +10% Pi, +8% Codex.
+The hand map is cheaper than rediscovering anchors.
+- **Rendered-state probe as default.** +36% Pi, -3% Codex. Kept as an
+optional dispatcher tool for ambiguous visual bugs only.
 - **Scout/builder split.** Cheap scout finds anchors, builder
 edits from the report: 128,459 combined vs 79,781 single builder. +61%. It still has
 value for isolating the orchestrator's context. Not for saving tokens.
+
+**Proof packet, budget checkpoint, recovery (13 Dec 2026).** On a
+dashboard revision with a fat verification tail, proof packet cut
+total tokens 65-77% per accepted task across Pi and Codex, tail
+exactly one inference in every completed run. Budget checkpoint
+wording: 4/4 success vs 3/4 hard-stop. Recovery intent clause:
+Codex 2/2 vs 0/4 without it. Field proof on a real subtitle fix:
+5 messages, 69,381 tokens, acceptance verified independently.
+Still exploratory, same confounds below.
 
 ### Confounds, plainly
 
@@ -288,8 +317,7 @@ efficient" is a vibe.
 
 **What if the map is wrong?**
 The map is a starting point, not an authority. If an anchor is stale or evidence
-crosses an excluded region, the agent makes a targeted lookup and reports why. Can't
-find it within the exploration budget? Stop, report what was searched, escalate
+crosses an excluded region, the agent makes a targeted lookup and reports why. Owner located but slice unresolved at the budget checkpoint? Widen targeted and report why. Owner not found? Stop, report what was searched, escalate
 `[NEEDS DECISION]` or NOT_FOUND, never invent. Verify behavior with the proof command,
 not the diff alone.
 

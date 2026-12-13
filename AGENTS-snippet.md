@@ -42,10 +42,16 @@ File map (anchors lexical-exact):
    diff), then quiet flags. Tests = "N passed, M failed" +
    failures. Git: `status --porcelain=v1 -b`, `log --oneline -n 20`,
    `diff --stat` first. Patch diffs verbatim, never summarized.
-4. Batch independent searches into one turn. Exploration budget:
-   max 6 reads/searches before first edit; cannot locate -> stop
-   and report. Before changing a shared function, `rg` all
-   occurrences and report the count (blast radius).
+4. Batch independent searches into one turn. Exploration budget
+   is a checkpoint, not a hard stop: max 6 code
+   slices/searches before first edit (skill reads do not count);
+   owner located -> targeted widening + report why; owner not
+   located -> stop and report. Before changing a shared function, `rg` all
+   occurrences and report the count (blast radius). Stale anchor:
+   brief states anchor intent; unique near-match there = intended
+   target, fetch region in one compound command, edit, report stale
+   text. Proof packet: dispatcher owns proof, one compound command
+   after last edit, no orientation/test-authoring turns.
 5. Minimal diff: first option that fully works — skip if need not
    exist / reuse codebase / stdlib-platform / installed dependency
    / one readable line / minimum that works. No abstraction or
@@ -56,7 +62,12 @@ File map (anchors lexical-exact):
    boilerplate verbatim, corrections appended. Never
    prune/compress mid-session to "save tokens" — extra turns
    rebill the cached prefix.
-7. Report cap ~30 lines: STATUS / CHANGED (anchor+range) /
+7. Proof packet: dispatcher owns proof. Brief states environment
+   exactly and one compound proof command to run once after the
+   last edit; no builder test-authoring, orientation, or grep-log
+   turns. Acceptance after the report is a real behavior check,
+   not grep alone.
+8. Report cap ~30 lines: STATUS / CHANGED (anchor+range) /
    DIFFSTAT / VERIFY (cmd -> exit -> tail <=5, full log path) /
    DECISIONS / BLOCKERS-NEXT. Escalate `[NEEDS DECISION]` /
    NOT_FOUND, never invent.

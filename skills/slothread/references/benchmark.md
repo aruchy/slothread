@@ -48,6 +48,36 @@ with a published breakdown); total is turn-count sensitive, and
 while cheap cache-read rose. slothread paid off when baseline
 exploration was wasteful, in these runs.
 
+## Proof packet (tested, adopted experimental)
+
+Trace screen of real builder runs found the post-edit verification
+tail was 37% of paid inferences: builder-authored synthetic tests,
+debugging the test itself, orientation and grep-the-log turns.
+Proof packet moves proof ownership to the dispatcher: exact
+environment + one compound proof command after the last edit.
+
+First test (single-file seed task, thin tail): tail metric failed
+its pre-registered kill criterion on both harnesses; total tokens
+fell anyway (batching + no diffstat ceremony). Not adopted on that
+evidence. Retest on a fat-tail dashboard revision task (brief with
+builder-authored synthetic test in control), A-B-B-A per harness:
+
+| Harness | Arm | Msgs | Total tokens | Proof tail |
+|---|---|---:|---:|---:|
+| Pi / DeepSeek | A avg | 27 | 687,639 | 19 |
+| Pi / DeepSeek | B avg | 9 | 156,557 | 1 |
+| Codex / Terra | A avg | 11.5 | 299,013 | 5.5 |
+| Codex / Terra | B accepted avg | 4.7 | 96,294 | 1 |
+
+One Codex B run failed acceptance without editing (stopped at the
+exploration budget after reading four skill files); two same-brief
+replications passed, success 3/4, cost per accepted task still
+-65% vs control including the failure. Semantic correctness was
+not independently verified in full; production use must pair the
+packet with a real dispatcher-owned behavior check, not grep
+alone. Adopted with an exploration-budget clarification (code
+slices count, skill reads do not).
+
 ## Failed upgrades (tested, rejected)
 
 - **Auto-generated file map** (deterministic scanner script):
@@ -74,3 +104,25 @@ exploration was wasteful, in these runs.
   Claude Code or Antigravity.
 - Built with an AI agent, tested in a real workflow. Protocol for
   independent replication: see CONTRIBUTING.md in the repo root.
+
+## Exploration budget checkpoint (13 Dec 2026)
+
+Hard 6-slice budget caused needs-decision stops in 4 of 32 runs that
+evening across both harnesses. Checkpoint wording (owner located ->
+targeted widening + report; owner not located -> stop) tested A/B on
+the Rev36 task, Pi + Codex: B succeeded 4/4, A 3/4; Pi B -11% total
+tokens, Codex B costlier per accepted task (143,923 vs 114,349
+including the A failure). Adopted: success first, token tradeoff
+disclosed. Instruction card and diff-index-as-map-replacement were
+rejected the same evening (split-harness and +14%/failure results).
+
+## Astra queue closure (13 Dec 2026)
+
+Gate (unique anchor, no map): rejected, +10% Pi / +8% Codex, all
+passed. Recovery: plain rule failed on Codex (stale anchor read as
+scope contradiction, 0/4); intent-clause form adopted (Codex B 2/2,
+A 0/2 again). Rendered-state probe: rejected as default (+36% Pi,
+-3% Codex, all passed); first probe round invalid because the seeded
+bug never landed — verify seeds before dispatch. Final: adopted proof
+packet, budget checkpoint, recovery intent clause; rejected
+first-block, diff-index, instruction card, gate, probe-default.
