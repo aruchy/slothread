@@ -89,6 +89,20 @@ skill card.
    Uniqueness among similar strings, or inside a clipped window,
    is not uniqueness of behavior; a genuine scope conflict still
    stops. Otherwise escalate [NEEDS DECISION]. Report drift.
+   Structural lookup (optional, when installed): `ast-grep -p
+   '<pattern>' <path>` finds code by syntax, not text — call
+   sites, handlers, function shapes — and parses inline JS
+   inside single-file HTML. Prefer it over `rg` when the
+   question is structural (every caller of X, every
+   `addEventListener`) or `rg` hits drown in strings/comments;
+   `rg` stays the default for lexical anchors (`id=`, text,
+   CSS). Same output discipline: count first
+   (`--json=compact` piped to a counter) when matches may
+   flood, never dump whole matched bodies. Absent binary:
+   fall back to `rg` silently — never install mid-task or
+   block on it. Rewrite mode (`-r`/`--update-all`) is an edit,
+   not a search: brief scope only, guarded exact-match rules
+   still apply, proof packet verifies.
 2. Output discipline, stated once: fix flooding at the source
    (compact reporter, scoped diff, quiet flags), cap search/list
    output, never dump raw output >~60 lines or raw JSON/log/env.
@@ -121,7 +135,8 @@ skill card.
 ## Minimal diff
 
 - Before writing, inventory every place the change must reach —
-  callers (rg all occurrences of a shared function, report the
+  callers (rg all occurrences of a shared function, or an
+  ast-grep call-site pattern when installed; report the
   blast-radius count), tests, fixtures, config, exports — and
   what it could break. That is scope; extra features are not.
   Bug fix: fix the root cause once in shared code.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Structural lookup (optional): when `ast-grep` is installed,
+  structural questions (callers, handlers, function shapes) may
+  use `ast-grep -p`, which also parses inline JS inside
+  single-file HTML; `rg` stays the default for lexical anchors.
+  Count first (`--json=compact`) to avoid output floods, fall
+  back to `rg` silently when the binary is absent, and treat
+  rewrite mode as an edit under brief scope + proof packet.
+  Field-checked 2026-12-19: 18 `addEventListener` matches in a
+  2.3 MB single-file dashboard where `rg` counted 17 lines.
 - Proof packet adopted (experimental): dispatcher owns proof, exact
   environment in the brief, one compound proof command after the
   last edit, no builder test-authoring/orientation/grep-log turns.

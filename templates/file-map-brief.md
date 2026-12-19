@@ -36,7 +36,9 @@ named edge + report why; slice sufficient -> edit now. Stale
 anchor: quote absent -> fetch owner region once, edit literal
 current text only if intent+discriminator agree uniquely, report
 drift; else [NEEDS DECISION]. Escalate [NEEDS DECISION] / NOT_FOUND, never
-invent. Batch independent reads/searches into one turn; once the
+invent. Structural questions (callers/handlers) may use
+ast-grep -p if installed; rg stays default for lexical anchors.
+Batch independent reads/searches into one turn; once the
 owner is located, fetch the already-identified next dependency
 layer in the same turn, no speculative prefetch, do not re-read
 your own edit to confirm it.
